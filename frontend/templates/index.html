@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCA Calculator - Dollar Cost Averaging Returns</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DCA Calculator</h1>
+            <p class="subtitle">Calculate Dollar Cost Averaging returns for any stock</p>
+        </header>
+
+        <main>
+            <!-- Calculator Form -->
+            <section class="calculator-section">
+                <h2>Calculate DCA Returns</h2>
+                <form id="dca-form" class="calculator-form">
+                    <div class="form-group">
+                        <label for="ticker">Stock Ticker Symbol</label>
+                        <input
+                            type="text"
+                            id="ticker"
+                            name="ticker"
+                            placeholder="e.g., AAPL, MSFT, SPY"
+                            required
+                            autocomplete="off"
+                        >
+                        <span class="validation-message" id="ticker-validation"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="start-date">Start Date</label>
+                            <input
+                                type="date"
+                                id="start-date"
+                                name="start_date"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-date">End Date</label>
+                            <input
+                                type="date"
+                                id="end-date"
+                                name="end_date"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="investment-amount">Investment Amount (per period)</label>
+                        <div class="input-with-prefix">
+                            <span class="prefix">$</span>
+                            <input
+                                type="number"
+                                id="investment-amount"
+                                name="investment_amount"
+                                value="100"
+                                placeholder="100"
+                                min="0.01"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+                        <small class="help-text">Default: $100 on the 1st and 15th of each month (amount doesn't affect % returns)</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="calculate-btn">
+                            <span class="btn-text">Calculate Returns</span>
+                            <span class="btn-loader" style="display: none;">Calculating...</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="compare-lumpsum-btn">
+                            <span class="btn-text">Compare vs Lump Sum</span>
+                            <span class="btn-loader" style="display: none;">Comparing...</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="results-section" style="display: none;">
+                <div class="results-header">
+                    <h2>Results</h2>
+                    <button type="button" class="btn btn-small" id="export-btn">Export to CSV</button>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card">
+                        <h3>Total Invested</h3>
+                        <p class="value" id="total-invested">$0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>Final Portfolio Value</h3>
+                        <p class="value" id="final-value">$0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>Total Return</h3>
+                        <p class="value" id="total-return">0.00%</p>
+                    </div>
+                    <div class="card">
+                        <h3>Annualized Return</h3>
+                        <p class="value" id="annualized-return">0.00%</p>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="chart-container">
+                    <h3>Portfolio Growth Over Time</h3>
+                    <div id="portfolio-chart"></div>
+                </div>
+
+                <!-- Comparison Section -->
+                <div class="comparison-section" id="comparison-section" style="display: none;">
+                    <h3>DCA vs Lump Sum Comparison</h3>
+                    <div class="comparison-cards">
+                        <div class="card">
+                            <h4>DCA Strategy</h4>
+                            <p class="value" id="dca-final-value">$0.00</p>
+                            <small id="dca-return">0.00% annualized</small>
+                        </div>
+                        <div class="card">
+                            <h4>Lump Sum Strategy</h4>
+                            <p class="value" id="ls-final-value">$0.00</p>
+                            <small id="ls-return">0.00% annualized</small>
+                        </div>
+                        <div class="card highlight">
+                            <h4>Better Strategy</h4>
+                            <p class="value" id="better-strategy">-</p>
+                            <small id="strategy-difference">-</small>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div id="comparison-chart"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Multi-Stock Comparison (Future Feature) -->
+            <section class="multi-stock-section" id="multi-stock-section" style="display: none;">
+                <h2>Compare Multiple Stocks</h2>
+                <div class="form-group">
+                    <label for="multi-tickers">Ticker Symbols (comma-separated)</label>
+                    <input
+                        type="text"
+                        id="multi-tickers"
+                        placeholder="AAPL, MSFT, GOOGL"
+                    >
+                </div>
+                <button type="button" class="btn btn-primary" id="compare-stocks-btn">
+                    Compare Stocks
+                </button>
+                <div id="multi-stock-results" style="display: none;">
+                    <div id="multi-stock-chart"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p class="disclaimer">
+                <strong>Disclaimer:</strong> This tool is for educational and informational purposes only.
+                It is not financial advice. Past performance does not guarantee future results.
+                Always do your own research before making investment decisions.
+            </p>
+            <p class="credits">
+                Built with FastAPI and Plotly.js | Data from Yahoo Finance
+            </p>
+        </footer>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="error-modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Error</h3>
+            <p id="error-message"></p>
+            <button type="button" class="btn btn-primary" onclick="closeErrorModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/calculator.js"></script>
+    <script src="/static/js/export.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
